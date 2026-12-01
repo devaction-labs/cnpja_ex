@@ -1,6 +1,15 @@
 defmodule Cnpja do
   @moduledoc """
-  Elixir SDK for the CNPJá API.
+  Elixir SDK for the CNPJá API (v1).
+
+  ## API v2
+
+  The CNPJá API v2 is available in the `Cnpja.V2` module and is the recommended
+  API for new code. This module (API v1) is deprecated and remains supported by
+  this SDK until **2026-12-31**, after which it will be removed (planned 1.0.0 will
+  ship with v2 only). See the
+  [migration guide](migrating-to-v2.html) and the
+  [official v1 → v2 guide](https://cnpja.com/docs/api/migration/cnpja-v1).
 
   All functions return `{:ok, struct}` on success or `{:error, %Cnpja.Error{}}` on failure
   (except `delete_list/2`, which returns `:ok` on success).
@@ -140,6 +149,8 @@ defmodule Cnpja do
   # Account
   # ---------------------------------------------------------------------------
 
+  @doc deprecated:
+         "Removed in API v2 (there is no /credit endpoint). Check credits in the CNPJá dashboard."
   @doc """
   Returns the credit balance for the account associated with the API key.
   """
@@ -154,6 +165,7 @@ defmodule Cnpja do
   # Zip / Company / Office / Person
   # ---------------------------------------------------------------------------
 
+  @doc deprecated: "Use Cnpja.V2.get_postal_code/2 instead."
   @doc """
   Looks up a Brazilian postal code (CEP).
 
@@ -169,6 +181,7 @@ defmodule Cnpja do
     end
   end
 
+  @doc deprecated: "Use Cnpja.V2.get_company/2 instead."
   @doc """
   Looks up a company by the first 8 digits of the CNPJ (root).
 
@@ -182,6 +195,7 @@ defmodule Cnpja do
     end
   end
 
+  @doc deprecated: "Use Cnpja.V2.get_establishment/2 instead."
   @doc """
   Looks up an establishment by its full 14-digit CNPJ.
 
@@ -206,6 +220,7 @@ defmodule Cnpja do
     end
   end
 
+  @doc deprecated: "Use Cnpja.V2.get_establishment_map/2 instead."
   @doc """
   Returns the aerial map image of the establishment location (PNG binary).
 
@@ -222,6 +237,7 @@ defmodule Cnpja do
     Client.get_binary("/office/#{tax_id}/map", build_query(opts), sdk_opts(opts))
   end
 
+  @doc deprecated: "Use Cnpja.V2.get_establishment_street_view/2 instead."
   @doc """
   Returns the Street View image of the establishment (JPEG binary).
 
@@ -237,6 +253,7 @@ defmodule Cnpja do
     Client.get_binary("/office/#{tax_id}/street", build_query(opts), sdk_opts(opts))
   end
 
+  @doc deprecated: "Use Cnpja.V2.search_establishments/1 instead."
   @doc """
   Searches establishments with filters.
 
@@ -294,6 +311,7 @@ defmodule Cnpja do
     end
   end
 
+  @doc deprecated: "Use Cnpja.V2.get_person/2 instead."
   @doc """
   Looks up a person by their CNPJá ID.
   """
@@ -304,6 +322,7 @@ defmodule Cnpja do
     end
   end
 
+  @doc deprecated: "Use Cnpja.V2.search_people/1 instead."
   @doc """
   Searches persons with filters.
 
@@ -328,6 +347,8 @@ defmodule Cnpja do
   # Online registries (RFB, Simples, CCC, SUFRAMA)
   # ---------------------------------------------------------------------------
 
+  @doc deprecated:
+         "Use Cnpja.V2.get_establishment/2 instead (RFB data is part of the establishment; for CPF use Cnpja.V2.get_individual/2)."
   @doc """
   Queries establishment data directly from the Receita Federal.
   """
@@ -340,6 +361,8 @@ defmodule Cnpja do
     end
   end
 
+  @doc deprecated:
+         "Use Cnpja.V2.get_establishment_dossier/2 with certificates: [\"RFB_REGISTRATION\"] instead."
   @doc """
   Returns the Comprovante de Inscrição e de Situação Cadastral as a PDF binary.
 
@@ -353,6 +376,8 @@ defmodule Cnpja do
     Client.get_binary("/rfb/certificate", query, sdk_opts(opts))
   end
 
+  @doc deprecated:
+         "Use Cnpja.V2.get_establishment/2 with expand: [\"company.taxRegime\"] instead."
   @doc """
   Queries Simples Nacional and MEI data for a company.
 
@@ -372,6 +397,8 @@ defmodule Cnpja do
     end
   end
 
+  @doc deprecated:
+         "Use Cnpja.V2.get_establishment_dossier/2 with certificates: [\"SIMPLES_NACIONAL_OPTION\"] instead."
   @doc """
   Returns the Simples Nacional enrollment declaration as a PDF binary.
   """
@@ -381,6 +408,8 @@ defmodule Cnpja do
     Client.get_binary("/simples/certificate", [{"taxId", tax_id}], sdk_opts(opts))
   end
 
+  @doc deprecated:
+         "Use Cnpja.V2.get_establishment/2 (or Cnpja.V2.get_individual/2 for CPF) with expand: [\"stateRegistry\"] and state_registry_states instead."
   @doc """
   Queries state registrations from the CCC for the given states.
 
@@ -409,6 +438,8 @@ defmodule Cnpja do
     end
   end
 
+  @doc deprecated:
+         "Use Cnpja.V2.get_establishment_dossier/2 with certificates: [\"CCC_REGISTRATIONS\"] instead."
   @doc """
   Returns the CCC fiscal regularity certificate as a PDF binary.
 
@@ -422,6 +453,8 @@ defmodule Cnpja do
     Client.get_binary("/ccc/certificate", query, sdk_opts(opts))
   end
 
+  @doc deprecated:
+         "Use Cnpja.V2.get_establishment/2 (or Cnpja.V2.get_individual/2 for CPF) with expand: [\"suframa\"] instead."
   @doc """
   Queries SUFRAMA enrollment data for an establishment.
   """
@@ -435,6 +468,8 @@ defmodule Cnpja do
     end
   end
 
+  @doc deprecated:
+         "Use Cnpja.V2.get_establishment_dossier/2 with certificates: [\"SUFRAMA_REGISTRATION\"] instead."
   @doc """
   Returns the SUFRAMA fiscal incentives certificate as a PDF binary.
   """
@@ -448,6 +483,7 @@ defmodule Cnpja do
   # Saved lists + export
   # ---------------------------------------------------------------------------
 
+  @doc deprecated: "Use Cnpja.V2.create_list/2 instead."
   @doc """
   Creates a saved CNPJ list on the account (up to 1000 lists).
 
@@ -477,6 +513,7 @@ defmodule Cnpja do
     end
   end
 
+  @doc deprecated: "Use Cnpja.V2.search_lists/1 instead."
   @doc """
   Searches saved lists on the account.
 
@@ -493,6 +530,7 @@ defmodule Cnpja do
     end
   end
 
+  @doc deprecated: "Use Cnpja.V2.get_list/2 instead."
   @doc """
   Fetches a saved list by id (includes `items`).
   """
@@ -504,6 +542,7 @@ defmodule Cnpja do
     end
   end
 
+  @doc deprecated: "Use Cnpja.V2.update_list/3 instead."
   @doc """
   Updates a saved list (`:title`, `:description`, and/or `:items`).
   """
@@ -517,6 +556,7 @@ defmodule Cnpja do
     end
   end
 
+  @doc deprecated: "Use Cnpja.V2.delete_list/2 instead."
   @doc """
   Deletes a saved list.
   """
@@ -525,6 +565,7 @@ defmodule Cnpja do
     Client.delete("/list/#{list_id}", sdk_opts(opts))
   end
 
+  @doc deprecated: "Removed in API v2 (list export no longer exists)."
   @doc """
   Starts an asynchronous export of a saved list (Excel + JSON zip).
 
@@ -555,6 +596,7 @@ defmodule Cnpja do
     end
   end
 
+  @doc deprecated: "Removed in API v2 (list export no longer exists)."
   @doc """
   Lists export jobs for a saved list.
 
@@ -571,6 +613,7 @@ defmodule Cnpja do
     end
   end
 
+  @doc deprecated: "Removed in API v2 (list export no longer exists)."
   @doc """
   Fetches a single export job (status, progress, download links).
   """

@@ -4,7 +4,7 @@
 [![Docs](https://img.shields.io/badge/hex-docs-blue.svg)](https://hexdocs.pm/cnpja_ex)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-Elixir SDK for the [CNPJá API](https://cnpja.com) — real-time lookups for Brazilian CNPJ, CEP, Receita Federal, Simples Nacional, CCC, SUFRAMA, saved lists and bulk export.
+Elixir SDK for the [CNPJá API](https://cnpja.com) (v2, with v1 kept until 2026-12-31) — real-time lookups for Brazilian CNPJ, CEP, Receita Federal, Simples Nacional, CCC, SUFRAMA, saved lists and bulk export.
 
 ## Installation
 
@@ -13,7 +13,7 @@ Add `cnpja_ex` to your dependencies in `mix.exs`:
 ```elixir
 def deps do
   [
-    {:cnpja_ex, "~> 0.2.1"}
+    {:cnpja_ex, "~> 0.3.0"}
   ]
 end
 ```
@@ -33,7 +33,62 @@ You can also pass options per call (useful for multi-tenant apps):
 Cnpja.get_office("37335118000180", api_key: "other-key", receive_timeout: 60_000)
 ```
 
-## Quick start
+## API v2
+
+`Cnpja.V2` targets the CNPJá API v2 and is the recommended API. It coexists with the v1 API
+(`Cnpja`) until **2026-12-31**, when the SDK removes v1 (the planned 1.0.0 ships with v2 only).
+See the [migration guide](guides/migrating-to-v2.md).
+
+### Quick start (v2)
+
+```elixir
+{:ok, establishment} =
+  Cnpja.V2.get_establishment("37335118000180",
+    expand: ["company.taxRegime"],
+    max_age: "45d"
+  )
+
+establishment.trade_name
+establishment.company.legal_name
+establishment.status.label
+```
+
+Query options are snake_case atoms derived from the API parameter name
+(`"company.taxRegime.view"` becomes `:company_tax_regime_view`); an integer `max_age` means days.
+SDK options: `:api_key`, `:base_url`, `:receive_timeout` and `:accept_language` (for example `"en-US"`).
+
+### Functions (v2)
+
+| Function | Description |
+|---|---|
+| `Cnpja.V2.get_establishment/2` | Establishment by CNPJ (use `expand` for tax regime, state registry, SUFRAMA, coordinates) |
+| `Cnpja.V2.search_establishments/1` | Search establishments (cursor pagination) |
+| `Cnpja.V2.get_establishment_dossier/2` | Certificates dossier (PDF) |
+| `Cnpja.V2.get_establishment_map/2` | Establishment map image |
+| `Cnpja.V2.get_establishment_street_view/2` | Street View image (JPEG) |
+| `Cnpja.V2.get_individual/2` | Individual (CPF) data |
+| `Cnpja.V2.get_individual_dossier/2` | Individual certificates dossier (PDF) |
+| `Cnpja.V2.get_company/2` | Company by CNPJ root |
+| `Cnpja.V2.get_person/2` | Person by ID |
+| `Cnpja.V2.search_people/1` | Search people |
+| `Cnpja.V2.get_postal_code/2` | Postal code (CEP) lookup |
+| `Cnpja.V2.search_postal_codes/1` | Search postal codes |
+| `Cnpja.V2.create_list/2` | Create a saved list |
+| `Cnpja.V2.search_lists/1` | Search saved lists |
+| `Cnpja.V2.get_list/2` | Get a saved list |
+| `Cnpja.V2.update_list/3` | Update a saved list |
+| `Cnpja.V2.delete_list/2` | Delete a saved list (returns `:ok`) |
+
+Errors are returned as `{:error, %Cnpja.Error{}}`, now with `trace_id` and `errors`.
+
+---
+
+## API v1 (deprecated)
+
+> The functions below belong to API v1, which is deprecated and supported by this SDK until
+> 2026-12-31. New code should use `Cnpja.V2` (see above).
+
+### Quick start (v1)
 
 ```elixir
 {:ok, office} = Cnpja.get_office("37335118000180")
@@ -43,7 +98,7 @@ office.status.text    #=> "Ativa"
 office.address.city   #=> "São Paulo"
 ```
 
-## Available functions
+### Available functions (v1)
 
 | Function | Description |
 |---|---|

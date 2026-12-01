@@ -19,4 +19,9 @@ defmodule Cnpja.Config do
     opts[:receive_timeout] ||
       Application.get_env(:cnpja_ex, :receive_timeout, @default_receive_timeout)
   end
+
+  @spec accept_language(keyword()) :: String.t() | nil
+  def accept_language(opts) do
+    opts[:accept_language] || Application.get_env(:cnpja_ex, :accept_language)
+  end
 end

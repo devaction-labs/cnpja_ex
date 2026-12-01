@@ -1,7 +1,7 @@
 defmodule Cnpja.MixProject do
   use Mix.Project
 
-  @version "0.2.1"
+  @version "0.3.0"
   @source_url "https://github.com/devaction-labs/cnpja_ex"
 
   def project do
@@ -14,7 +14,7 @@ defmodule Cnpja.MixProject do
       deps: deps(),
       aliases: aliases(),
       description:
-        "Elixir SDK for the CNPJá API — CNPJ, CEP, RFB, Simples Nacional, CCC, SUFRAMA and bulk list export.",
+        "Elixir SDK for the CNPJá API (v2, with deprecated v1) — CNPJ, CEP, RFB, Simples Nacional, CCC, SUFRAMA and lists.",
       package: package(),
       name: "Cnpja",
       source_url: @source_url,
@@ -76,9 +76,11 @@ defmodule Cnpja.MixProject do
     [
       main: "readme",
       source_ref: "v#{@version}",
-      extras: ["README.md", "CHANGELOG.md"],
+      extras: ["README.md", "guides/migrating-to-v2.md", "CHANGELOG.md"],
       groups_for_modules: [
-        Responses: [
+        "API v2": ~r/^(Elixir\.)?Cnpja\.V2/,
+        "API v1 (deprecated)": [Cnpja],
+        "Responses (v1, deprecated)": [
           Cnpja.Credit,
           Cnpja.Zip,
           Cnpja.Company,
@@ -100,7 +102,7 @@ defmodule Cnpja.MixProject do
           Cnpja.CnpjListExportPage,
           Cnpja.CnpjListExportId
         ],
-        Shared: [
+        "Shared (v1, deprecated)": [
           Cnpja.Label,
           Cnpja.SizeLabel,
           Cnpja.Address,
