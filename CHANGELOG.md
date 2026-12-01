@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.3.0] - 2026-12-01
+
+### Added
+
+- **API v2** support in the `Cnpja.V2` namespace with `Cnpja.V2.*` structs (`Establishment`, `Page`, `Code`, ...):
+  `get_establishment/2`, `search_establishments/1`, `get_establishment_dossier/2`, `get_establishment_map/2`,
+  `get_establishment_street_view/2`, `get_individual/2`, `get_individual_dossier/2`, `get_company/2`,
+  `get_person/2`, `search_people/1`, `get_postal_code/2`, `search_postal_codes/1` and the lists functions
+- `:accept_language` SDK option (`Accept-Language` header, for example `"en-US"`)
+- `Cnpja.Error` gains `trace_id` and `errors`; `code` can now also be a string (API v2)
+- Migration guide (`guides/migrating-to-v2.md`)
+
+### Deprecated
+
+- API v1 (`Cnpja`) is deprecated in the documentation (ExDoc `deprecated` metadata, no compile warnings)
+  and will be removed after 2026-12-31 (planned 1.0.0 with v2 only)
+
 ## [0.2.1] - 2026-11-10
 
 ### Added

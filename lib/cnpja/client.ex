@@ -48,7 +48,7 @@ defmodule Cnpja.Client do
         method: method,
         base_url: base_url,
         url: path,
-        headers: [{"Authorization", api_key}],
+        headers: build_headers(api_key, Cnpja.Config.accept_language(sdk_opts)),
         params: normalize_params(query),
         receive_timeout: receive_timeout,
         retry: false
@@ -71,6 +71,11 @@ defmodule Cnpja.Client do
         {:error, %Cnpja.Error{status: 0, message: Exception.message(exception), raw: %{}}}
     end
   end
+
+  defp build_headers(api_key, nil), do: [{"Authorization", api_key}]
+
+  defp build_headers(api_key, language),
+    do: [{"Authorization", api_key}, {"Accept-Language", language}]
 
   defp normalize_params(query) do
     query
